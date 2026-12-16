@@ -1,0 +1,99 @@
+// A stand-in for a companion package, compiled against the installed
+// BPCells/c_api.h by test-c_api.R: its sources are vectors held in C++.
+
+// [[Rcpp::plugins(cpp17)]]
+// [[Rcpp::depends(BPCells)]]
+
+#include <Rcpp.h>
+#include <BPCells/c_api.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <vector>
+
+static int g_released = 0;
+
+template <class T> struct VecCtx {
+    std::vector<T> v;
+    uint64_t pos = 0;
+    double fail_at;   // fail loads that start at or after this position; < 0: never
+};
+
+template <class T> uint64_t v_size(void *c) { return static_cast<VecCtx<T> *>(c)->v.size(); }
+template <class T> void v_seek(void *c, uint64_t p) { static_cast<VecCtx<T> *>(c)->pos = p; }
+template <class T> void v_release(void *c) {
+    delete static_cast<VecCtx<T> *>(c);
+    g_released++;
+}
+template <class T>
+int v_load(void *c, void *out, uint64_t count, uint64_t *loaded, char *err, size_t err_len) {
+    auto *x = static_cast<VecCtx<T> *>(c);
+    if (x->fail_at >= 0 && static_cast<double>(x->pos) >= x->fail_at) {
+        std::snprintf(err, err_len, "injected failure at position %llu", (unsigned long long)x->pos);
+        return 1;
+    }
+    const uint64_t n = std::min<uint64_t>(count, x->v.size() - x->pos);
+    std::copy_n(x->v.begin() + x->pos, n, static_cast<T *>(out));
+    x->pos += n;
+    *loaded = n;
+    return 0;
+}
+
+template <class T>
+BPCells_num_source make_source(BPCells_type type, const Rcpp::NumericVector &values, double fail_at = -1) {
+    auto *ctx = new VecCtx<T>();
+    ctx->v.assign(values.begin(), values.end());
+    ctx->fail_at = fail_at;
+    BPCells_num_source s;
+    s.type = type;
+    s.ctx = ctx;
+    s.size = v_size<T>;
+    s.seek = v_seek<T>;
+    s.load = v_load<T>;
+    s.release = v_release<T>;
+    return s;
+}
+
+BPCells_num_source value_source(const std::string &type, const Rcpp::NumericVector &v, double fail_at) {
+    if (type == "uint32") return make_source<uint32_t>(BPCELLS_UINT32, v, fail_at);
+    if (type == "uint64") return make_source<uint64_t>(BPCELLS_UINT64, v, fail_at);
+    if (type == "float") return make_source<float>(BPCELLS_FLOAT, v, fail_at);
+    if (type == "double") return make_source<double>(BPCELLS_DOUBLE, v, fail_at);
+    Rcpp::stop("unknown type");
+}
+
+// [[Rcpp::export]]
+int c_api_version() {
+    const BPCells_api *api = BPCells_load_api();
+    if (api == nullptr) Rcpp::stop("BPCells_load_api() returned NULL");
+    return api->version;
+}
+
+// [[Rcpp::export]]
+int released_count() { return g_released; }
+
+// Build a loader from the three arrays of a CSC matrix. `index_type` and
+// `col_ptr_type` let a test pass a wrongly typed source; `fail_value_at`
+// makes the value source fail from that position on.
+// [[Rcpp::export]]
+SEXP companion_loader(Rcpp::NumericVector index, Rcpp::NumericVector value,
+                      Rcpp::NumericVector col_ptr, double row_count, std::string value_type,
+                      Rcpp::CharacterVector row_names, Rcpp::CharacterVector col_names,
+                      double fail_value_at = -1, std::string index_type = "uint32",
+                      double buffer_size = 1024, double read_size = 1024) {
+    const BPCells_api *api = BPCells_load_api();
+    if (api == nullptr) Rcpp::stop("BPCells_load_api() returned NULL");
+    BPCells_csc_matrix m;
+    m.index = index_type == "uint32" ? make_source<uint32_t>(BPCELLS_UINT32, index)
+                                     : make_source<uint64_t>(BPCELLS_UINT64, index);
+    m.value = value_source(value_type, value, fail_value_at);
+    m.col_ptr = make_source<uint64_t>(BPCELLS_UINT64, col_ptr);
+    m.row_count = static_cast<uint32_t>(row_count);
+    SEXP loader = R_NilValue;
+    char err[512];
+    if (api->make_csc_matrix(&m, row_names, col_names, static_cast<uint32_t>(buffer_size),
+                             static_cast<uint32_t>(read_size), &loader, err, sizeof err)) {
+        Rcpp::stop("%s", err);
+    }
+    return loader;
+}

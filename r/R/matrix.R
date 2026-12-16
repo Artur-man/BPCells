@@ -14,6 +14,22 @@
 #' @rdname IterableMatrix-methods
 NULL
 
+#' IterableMatrix class
+#'
+#' The class all BPCells matrices extend. A package that reads matrices from
+#' another storage format defines a class that `contains = "IterableMatrix"`
+#' and gives it methods for the generics `iterate_matrix()`, `matrix_type()`,
+#' `matrix_inputs()` and `short_description()`. `iterate_matrix()` returns the
+#' C++ loader of the matrix, which such a package can build with the C interface
+#' in `BPCells/c_api.h` (installed in the `include` directory of BPCells).
+#'
+#' @slot dim Number of rows and columns.
+#' @slot transpose Whether the data is stored as the transpose of the matrix
+#'   (that is, in row-major order).
+#' @slot dimnames List of the row names and the column names, `NULL` for
+#'   unknown names.
+#' @keywords internal
+#' @export
 setClass("IterableMatrix",
   slots = c(
     dim = "numeric",
@@ -39,6 +55,7 @@ wrapMatrix <- function(class, m, ...) {
 
 #' Helper function to set dimnames to NULL instead of 0-length character vectors
 #' @keywords internal
+#' @export
 normalized_dimnames <- function(row_names, col_names) {
   list(
     if (length(row_names) == 0) NULL else row_names,
@@ -46,6 +63,14 @@ normalized_dimnames <- function(row_names, col_names) {
   )
 }
 
+#' Helper function to set NULL dimnames to 0-length character vectors
+#'
+#' The inverse of `normalized_dimnames()`: BPCells' C++ code takes a 0-length
+#' character vector where a matrix has no names.
+#' @param dimnames List of row names and column names, either of which may be `NULL`.
+#' @return The list with `NULL` entries replaced by `character(0)`.
+#' @keywords internal
+#' @export
 denormalize_dimnames <- function(dimnames) {
   if (is.null(dimnames[[1]])) dimnames[[1]] <- character(0)
   if (is.null(dimnames[[2]])) dimnames[[2]] <- character(0)
@@ -54,6 +79,7 @@ denormalize_dimnames <- function(dimnames) {
 
 #' Get a wrapped pointer to the iterable matrix
 #' @keywords internal
+#' @export
 setGeneric("iterate_matrix", function(x) standardGeneric("iterate_matrix"))
 
 #' @describeIn IterableMatrix-methods Get the matrix data type (mat_uint32_t, mat_float, or mat_double for now)
@@ -94,6 +120,7 @@ setMethod("storage_order", "IterableMatrix", function(x) if(x@transpose) "row" e
 #' This is used primarily to know when it is safe to clear dimnames from intermediate transformed matrices.
 #' C++ relies on the base matrices (non-transform) to have dimnames, while R relies on the outermost matrix (transform) to have dimnames.
 #' @keywords internal
+#' @export
 setGeneric("matrix_inputs", function(x) standardGeneric("matrix_inputs"))
 matrix_is_transform <- function(x) length(matrix_inputs(x)) != 0
 

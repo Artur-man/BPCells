@@ -8,8 +8,10 @@
 
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <future>
+#include <type_traits>
 
 #define RCPP_NO_RTTI
 #define RCPP_NO_SUGAR

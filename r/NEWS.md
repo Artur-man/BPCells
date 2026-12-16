@@ -9,6 +9,8 @@
 - Export `write_insertion_bed()`, which originally was only a helper for peak calling (pull request #302).
 - Add support for reading 64 bit Anndata matrices, as well as reading signed integer matrices.  Note, signed integers are converted to float/double matrices when read in. (pull request #330)
 - Add `sample_bernoulli()`, a lazy `IterableMatrix` transform that keeps each non-zero entry independently with probability `prob` using a reproducible, stateless hash of `(seed, row, col)`. Transform is invariant to storage order (`transpose_storage_order()`).
+- Add a C interface (`#include <BPCells/c_api.h>`, `BPCELLS_C_API_VERSION 1`) so that other R packages can provide `IterableMatrix` data without BPCells depending on them or sharing C++ classes. A package hands BPCells three numeric *sources* (row index, value, column pointer) and gets back an ordinary BPCells matrix loader. The interface is plain C with function pointers, is registered as `R_GetCCallable("BPCells", "c_api")`, and is versioned. The first user is the `BPCellsZarr` companion package, which reads AnnData matrices from zarr stores.
+- Export what an `IterableMatrix` subclass defined in another package needs: the `IterableMatrix` class, `iterate_matrix()`, `matrix_inputs()`, `normalized_dimnames()`, `denormalize_dimnames()` and `short_description()`.
 
 ## Bug-fixes
 - Fix error in documentation examples for `plot_embedding()`, resulting from the way documentation examples use nested function calls (pull request #316).
