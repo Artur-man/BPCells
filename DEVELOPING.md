@@ -29,12 +29,6 @@ Warning: Docs setup may change as python and C++ docs get created
 
 **Installation**: `remotes::install_github("bnprks/BPCells/r")`
 
-**C interface for other R packages**: `r/inst/include/BPCells/c_api.h` is plain C and registered with `R_RegisterCCallable()` from `r/src/R_c_api.cpp`.
- - It lives in `r/src/`, not `r/src/bpcells-cpp/`, because it is R-only (the `cpp/` and `python/` folders see `bpcells-cpp/`).
- - Never change a struct or function signature in the header. Add a new struct member at the end, and bump `BPCELLS_C_API_VERSION` when the meaning of an existing call changes. Callers check `size` and `version` before use.
- - Tests are in `r/tests/testthat/test-c_api.R`; they compile a stand-in companion package with `Rcpp::sourceCpp()` (`c_api_companion.cpp`), so they need a compiler and are skipped on CRAN.
- - Everything a source callback does runs on BPCells' worker thread (`run_with_R_interrupt_check`), so callbacks must not touch R objects.
-
 ## Python
 
 **Dev requirements**: [tox](https://tox.wiki/en/stable/installation.html)
