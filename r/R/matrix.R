@@ -55,7 +55,6 @@ wrapMatrix <- function(class, m, ...) {
 
 #' Helper function to set dimnames to NULL instead of 0-length character vectors
 #' @keywords internal
-#' @export
 normalized_dimnames <- function(row_names, col_names) {
   list(
     if (length(row_names) == 0) NULL else row_names,
@@ -70,7 +69,6 @@ normalized_dimnames <- function(row_names, col_names) {
 #' @param dimnames List of row names and column names, either of which may be `NULL`.
 #' @return The list with `NULL` entries replaced by `character(0)`.
 #' @keywords internal
-#' @export
 denormalize_dimnames <- function(dimnames) {
   if (is.null(dimnames[[1]])) dimnames[[1]] <- character(0)
   if (is.null(dimnames[[2]])) dimnames[[2]] <- character(0)
@@ -119,7 +117,6 @@ setMethod("storage_order", "IterableMatrix", function(x) if(x@transpose) "row" e
 #' (e.g. matrix multiplication or matrix concatenation) can have multiple
 #' This is used primarily to know when it is safe to clear dimnames from intermediate transformed matrices.
 #' C++ relies on the base matrices (non-transform) to have dimnames, while R relies on the outermost matrix (transform) to have dimnames.
-#' @keywords internal
 #' @export
 setGeneric("matrix_inputs", function(x) standardGeneric("matrix_inputs"))
 matrix_is_transform <- function(x) length(matrix_inputs(x)) != 0

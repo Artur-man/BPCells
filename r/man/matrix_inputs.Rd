@@ -12,4 +12,3 @@ File objects have 0 inputs. Most transforms have 1 input. Some transforms
 This is used primarily to know when it is safe to clear dimnames from intermediate transformed matrices.
 C++ relies on the base matrices (non-transform) to have dimnames, while R relies on the outermost matrix (transform) to have dimnames.
 }
-\keyword{internal}
