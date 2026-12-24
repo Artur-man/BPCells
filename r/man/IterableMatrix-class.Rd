@@ -24,4 +24,3 @@ in \code{BPCells/c_api.h} (installed in the \code{include} directory of BPCells)
 unknown names.}
 }}
 
-\keyword{internal}

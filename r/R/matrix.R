@@ -28,7 +28,6 @@ NULL
 #'   (that is, in row-major order).
 #' @slot dimnames List of the row names and the column names, `NULL` for
 #'   unknown names.
-#' @keywords internal
 #' @export
 setClass("IterableMatrix",
   slots = c(

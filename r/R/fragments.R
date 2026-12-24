@@ -29,7 +29,6 @@ setGeneric("iterate_fragments", function(x) standardGeneric("iterate_fragments")
 #' another package defines a method for it.
 #' @param x IterableFragments or IterableMatrix object
 #' @return Character vector with one entry per step of the pipeline
-#' @keywords internal
 #' @export
 setGeneric("short_description", function(x) standardGeneric("short_description"))
 setMethod("short_description", "IterableFragments", function(x) {

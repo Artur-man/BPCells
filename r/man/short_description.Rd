@@ -18,4 +18,3 @@ pipelines. Returns a vector of strings, each of which describes one step of
 the transformation pipeline. A class that extends \code{IterableMatrix} from
 another package defines a method for it.
 }
-\keyword{internal}
