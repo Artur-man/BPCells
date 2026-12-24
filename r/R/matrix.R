@@ -16,13 +16,9 @@ NULL
 
 #' IterableMatrix class
 #'
-#' The class all BPCells matrices extend. A package that reads matrices from
-#' another storage format defines a class that `contains = "IterableMatrix"`
-#' and gives it methods for the generics `iterate_matrix()`, `matrix_type()`,
-#' `matrix_inputs()` and `short_description()`. `iterate_matrix()` returns the
-#' C++ loader of the matrix, which such a package can build with the C interface
-#' in `BPCells/c_api.h` (installed in the `include` directory of BPCells).
-#'
+#' The base class for matrix objects in BPCells. It can also be used by 
+#' companian packages that provides read/write support for distinct on-disk 
+#' data formats (i.e. Zarr). 
 #' @slot dim Number of rows and columns.
 #' @slot transpose Whether the data is stored as the transpose of the matrix
 #'   (that is, in row-major order).
@@ -61,12 +57,6 @@ normalized_dimnames <- function(row_names, col_names) {
   )
 }
 
-#' Helper function to set NULL dimnames to 0-length character vectors
-#'
-#' The inverse of `normalized_dimnames()`: BPCells' C++ code takes a 0-length
-#' character vector where a matrix has no names.
-#' @param dimnames List of row names and column names, either of which may be `NULL`.
-#' @return The list with `NULL` entries replaced by `character(0)`.
 #' @keywords internal
 denormalize_dimnames <- function(dimnames) {
   if (is.null(dimnames[[1]])) dimnames[[1]] <- character(0)

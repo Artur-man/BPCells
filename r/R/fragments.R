@@ -23,12 +23,11 @@ setGeneric("iterate_fragments", function(x) standardGeneric("iterate_fragments")
 
 #' Short description of an IterableFragments or IterableMatrix
 #'
-#' Provide a short description of the object, used for pretty-printing
-#' pipelines. Returns a vector of strings, each of which describes one step of
-#' the transformation pipeline. A class that extends `IterableMatrix` from
-#' another package defines a method for it.
+#' Provide a short description of the IterableFragments, used for
+#' pretty-printing pipelines.
+#' Returns a vector of strings, each of which describes one step of the
+#' transformation pipeline
 #' @param x IterableFragments or IterableMatrix object
-#' @return Character vector with one entry per step of the pipeline
 #' @export
 setGeneric("short_description", function(x) standardGeneric("short_description"))
 setMethod("short_description", "IterableFragments", function(x) {
