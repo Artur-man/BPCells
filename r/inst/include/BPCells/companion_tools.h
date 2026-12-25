@@ -1,6 +1,4 @@
-/* BPCells/c_api.h: let another R package supply the data of a BPCells matrix.
- *
- * A companion package (for example one that reads zarr) hands BPCells the
+/* A companion package (for example one that reads zarr) hands BPCells the
  * three arrays of a column-major sparse matrix as "sources": streams of
  * numbers with size(), seek() and load() callbacks. BPCells builds its own
  * matrix loader from them, so the companion gets a first-class IterableMatrix
@@ -13,14 +11,14 @@
  * namespace is loaded; Imports: BPCells guarantees that.
  *
  *   // the R method iterate_matrix(<your class>) calls into your C++:
- *   const BPCells_api *api = BPCells_load_api();           // NULL if incompatible
+ *   const BPCells_companion_tools *tools = BPCells_load_comp_tools();   // NULL if incompatible
  *   BPCells_csc_matrix m;
  *   m.index   = my_source(..., BPCELLS_UINT32);             // row of each entry
  *   m.value   = my_source(..., BPCELLS_FLOAT);              // the entries
  *   m.col_ptr = my_source(..., BPCELLS_UINT64);             // ncol + 1 offsets
  *   m.row_count = n_rows;
  *   SEXP loader; char err[256];
- *   if (api->make_csc_matrix(&m, row_names, col_names, 16384, 1024, &loader, err, sizeof err)) {
+ *   if (tools->make_csc_matrix(&m, row_names, col_names, 16384, 1024, &loader, err, sizeof err)) {
  *       // err holds the message; the sources are already released
  *   }
  *   return loader;                       // what iterate_matrix() must return
@@ -47,12 +45,12 @@
  *    each index is below row_count. BPCells does not re-check this on every
  *    load.
  *
- * Compatibility: BPCELLS_C_API_VERSION changes when an existing field of a
- * struct here changes. New functions are appended to BPCells_api and only
+ * Compatibility: BPCELLS_COMPANION_TOOLS_VERSION changes when an existing field of a
+ * struct here changes. New functions are appended to BPCells_companion_tools and only
  * grow `size`.
  */
-#ifndef BPCELLS_C_API_H
-#define BPCELLS_C_API_H
+#ifndef BPCELLS_COMPANION_TOOLS_H
+#define BPCELLS_COMPANION_TOOLS_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,7 +59,7 @@
 extern "C" {
 #endif
 
-#define BPCELLS_C_API_VERSION 1
+#define BPCELLS_COMPANION_TOOLS_VERSION 1
 
 /* element types of a source */
 typedef enum BPCells_type {
@@ -92,9 +90,9 @@ typedef struct BPCells_csc_matrix {
     uint32_t row_count;
 } BPCells_csc_matrix;
 
-typedef struct BPCells_api {
-    size_t size;   /* sizeof(BPCells_api) in the BPCells that provides it */
-    int version;   /* BPCELLS_C_API_VERSION of that BPCells */
+typedef struct BPCells_companion_tools {
+    size_t size;   /* sizeof(BPCells_companion_tools) in the BPCells that provides it */
+    int version;   /* BPCELLS_COMPANION_TOOLS_VERSION of that BPCells */
 
     /* Build the matrix loader of a CSC matrix.
      *
@@ -114,32 +112,32 @@ typedef struct BPCells_api {
     int (*make_csc_matrix)(BPCells_csc_matrix *matrix, struct SEXPREC *row_names,
                            struct SEXPREC *col_names, uint32_t buffer_size, uint32_t read_size,
                            struct SEXPREC **out, char *err, size_t err_len);
-} BPCells_api;
+} BPCells_companion_tools;
 
 #ifdef __cplusplus
 }   /* extern "C" */
 
 #include <R_ext/Rdynload.h>
 
-/* The API of the installed BPCells, or NULL if it is older than this header.
+/* The tools of the installed BPCells, or NULL if it is older than this header.
  * The BPCells namespace must be loaded first (R_GetCCallable raises an R error
  * otherwise): list BPCells in Imports and the namespace is loaded whenever
  * your package is. */
-inline const BPCells_api *BPCells_load_api() {
-    typedef const BPCells_api *(*getter_t)(void);
+inline const BPCells_companion_tools *BPCells_load_comp_tools() {
+    typedef const BPCells_companion_tools *(*getter_t)(void);
     // a plain static pointer, not a function-local static initialised by the
     // call: R_GetCCallable() raises an R error (a longjmp) if BPCells is not
     // loaded, which must not leave a C++ initialisation guard half-set
     static getter_t get = NULL;
     if (get == NULL) {
-        get = reinterpret_cast<getter_t>(R_GetCCallable("BPCells", "c_api"));
+        get = reinterpret_cast<getter_t>(R_GetCCallable("BPCells", "companion_tools"));
     }
-    const BPCells_api *api = get();
-    if (api == NULL || api->version != BPCELLS_C_API_VERSION || api->size < sizeof(BPCells_api)) {
+    const BPCells_companion_tools *tools = get();
+    if (tools == NULL || tools->version != BPCELLS_COMPANION_TOOLS_VERSION || tools->size < sizeof(BPCells_companion_tools)) {
         return NULL;
     }
-    return api;
+    return tools;
 }
 #endif
 
-#endif /* BPCELLS_C_API_H */
+#endif /* BPCELLS_COMPANION_TOOLS_H */

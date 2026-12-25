@@ -17,7 +17,7 @@ NULL
 #' IterableMatrix class
 #'
 #' The base class for matrix objects in BPCells. It can also be used by 
-#' companian packages that provides read/write support for distinct on-disk 
+#' companion packages that provides read/write support for distinct on-disk 
 #' data formats (i.e. Zarr). 
 #' @slot dim Number of rows and columns.
 #' @slot transpose Whether the data is stored as the transpose of the matrix

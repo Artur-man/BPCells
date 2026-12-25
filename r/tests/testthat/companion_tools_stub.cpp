@@ -1,11 +1,11 @@
 // A stand-in for a companion package, compiled against the installed
-// BPCells/c_api.h by test-c_api.R: its sources are vectors held in C++.
+// BPCells/companion_tools.h by test-companion_tools.R: its sources are vectors held in C++.
 
 // [[Rcpp::plugins(cpp17)]]
 // [[Rcpp::depends(BPCells)]]
 
 #include <Rcpp.h>
-#include <BPCells/c_api.h>
+#include <BPCells/companion_tools.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -63,10 +63,10 @@ BPCells_num_source value_source(const std::string &type, const Rcpp::NumericVect
 }
 
 // [[Rcpp::export]]
-int c_api_version() {
-    const BPCells_api *api = BPCells_load_api();
-    if (api == nullptr) Rcpp::stop("BPCells_load_api() returned NULL");
-    return api->version;
+int companion_tools_version() {
+    const BPCells_companion_tools *tools = BPCells_load_comp_tools();
+    if (tools == nullptr) Rcpp::stop("BPCells_load_comp_tools() returned NULL");
+    return tools->version;
 }
 
 // [[Rcpp::export]]
@@ -81,8 +81,8 @@ SEXP companion_loader(Rcpp::NumericVector index, Rcpp::NumericVector value,
                       Rcpp::CharacterVector row_names, Rcpp::CharacterVector col_names,
                       double fail_value_at = -1, std::string index_type = "uint32",
                       double buffer_size = 1024, double read_size = 1024) {
-    const BPCells_api *api = BPCells_load_api();
-    if (api == nullptr) Rcpp::stop("BPCells_load_api() returned NULL");
+    const BPCells_companion_tools *tools = BPCells_load_comp_tools();
+    if (tools == nullptr) Rcpp::stop("BPCells_load_comp_tools() returned NULL");
     BPCells_csc_matrix m;
     m.index = index_type == "uint32" ? make_source<uint32_t>(BPCELLS_UINT32, index)
                                      : make_source<uint64_t>(BPCELLS_UINT64, index);
@@ -91,7 +91,7 @@ SEXP companion_loader(Rcpp::NumericVector index, Rcpp::NumericVector value,
     m.row_count = static_cast<uint32_t>(row_count);
     SEXP loader = R_NilValue;
     char err[512];
-    if (api->make_csc_matrix(&m, row_names, col_names, static_cast<uint32_t>(buffer_size),
+    if (tools->make_csc_matrix(&m, row_names, col_names, static_cast<uint32_t>(buffer_size),
                              static_cast<uint32_t>(read_size), &loader, err, sizeof err)) {
         Rcpp::stop("%s", err);
     }

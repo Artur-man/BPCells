@@ -1,14 +1,14 @@
 # The C interface other packages use to supply the data of a BPCells matrix
-# (inst/include/BPCells/c_api.h). A small C++ stand-in for a companion package
+# (inst/include/BPCells/companion_tools.h). A small C++ stand-in for a companion package
 # is compiled against the installed header.
 
 skip_on_cran()
 
 companion <- new.env()
 Rcpp::sourceCpp(
-  test_path("c_api_companion.cpp"),
+  test_path("companion_tools_stub.cpp"),
   env = companion,
-  cacheDir = file.path(tempdir(), "c_api_companion_cache")
+  cacheDir = file.path(tempdir(), "companion_tools_stub_cache")
 )
 
 # BPCells' type names, and the ones the stand-in companion uses
@@ -49,14 +49,14 @@ d <- as(d, "dgCMatrix")
 counts <- d
 counts@x <- as.numeric(rpois(length(d@x), 3) + 1)
 
-test_that("the interface and what a companion extends are exported", {
+test_that("the tools and what a companion extends are exported", {
   exports <- getNamespaceExports("BPCells")
   expect_true(all(c(
     "iterate_matrix", "matrix_inputs", "matrix_type", "short_description",
-    "normalized_dimnames", "denormalize_dimnames", ".__C__IterableMatrix"
+    ".__C__IterableMatrix"
   ) %in% exports))
-  expect_identical(companion$c_api_version(), 1L)
-  header <- system.file("include", "BPCells", "c_api.h", package = "BPCells")
+  expect_identical(companion$companion_tools_version(), 1L)
+  header <- system.file("include", "BPCells", "companion_tools.h", package = "BPCells")
   expect_true(nzchar(header))
 })
 
@@ -84,7 +84,7 @@ test_that("external matrices work with transforms, statistics and writing", {
   expect_equal(as(m[5:20, c(2, 7, 11)], "dgCMatrix"), d[5:20, c(2, 7, 11)], ignore_attr = TRUE)
   expect_output(show(m), "test external matrix")
 
-  dir <- tempfile("c_api_")
+  dir <- tempfile("companion_tools_")
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   written <- write_matrix_dir(m, dir)
   expect_equal(as(written, "dgCMatrix"), d, ignore_attr = TRUE)

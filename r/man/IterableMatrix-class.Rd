@@ -5,12 +5,9 @@
 \alias{IterableMatrix-class}
 \title{IterableMatrix class}
 \description{
-The class all BPCells matrices extend. A package that reads matrices from
-another storage format defines a class that \code{contains = "IterableMatrix"}
-and gives it methods for the generics \code{iterate_matrix()}, \code{matrix_type()},
-\code{matrix_inputs()} and \code{short_description()}. \code{iterate_matrix()} returns the
-C++ loader of the matrix, which such a package can build with the C interface
-in \code{BPCells/c_api.h} (installed in the \code{include} directory of BPCells).
+The base class for matrix objects in BPCells. It can also be used by
+companion packages that provides read/write support for distinct on-disk
+data formats (i.e. Zarr).
 }
 \section{Slots}{
 
