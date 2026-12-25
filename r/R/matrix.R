@@ -57,7 +57,6 @@ normalized_dimnames <- function(row_names, col_names) {
   )
 }
 
-#' @keywords internal
 denormalize_dimnames <- function(dimnames) {
   if (is.null(dimnames[[1]])) dimnames[[1]] <- character(0)
   if (is.null(dimnames[[2]])) dimnames[[2]] <- character(0)

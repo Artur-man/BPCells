@@ -1,56 +1,48 @@
-/* A companion package (for example one that reads zarr) hands BPCells the
- * three arrays of a column-major sparse matrix as "sources": streams of
- * numbers with size(), seek() and load() callbacks. BPCells builds its own
- * matrix loader from them, so the companion gets a first-class IterableMatrix
- * (delayed transforms, statistics, writing to BPCells formats, ...) without
- * sharing any C++ class with BPCells.
- *
- * This header is plain C and does not include any BPCells or R header, so a
- * package that includes it needs LinkingTo: BPCells and nothing else of it.
- * The functions are found at run time (R_GetCCallable) once the BPCells
- * namespace is loaded; Imports: BPCells guarantees that.
- *
- *   // the R method iterate_matrix(<your class>) calls into your C++:
- *   const BPCells_companion_tools *tools = BPCells_load_comp_tools();   // NULL if incompatible
- *   BPCells_csc_matrix m;
- *   m.index   = my_source(..., BPCELLS_UINT32);             // row of each entry
- *   m.value   = my_source(..., BPCELLS_FLOAT);              // the entries
- *   m.col_ptr = my_source(..., BPCELLS_UINT64);             // ncol + 1 offsets
- *   m.row_count = n_rows;
- *   SEXP loader; char err[256];
- *   if (tools->make_csc_matrix(&m, row_names, col_names, 16384, 1024, &loader, err, sizeof err)) {
- *       // err holds the message; the sources are already released
- *   }
- *   return loader;                       // what iterate_matrix() must return
- *
- * Conventions
- *  - All callbacks run on the thread that called make_csc_matrix() or that
- *    runs the iteration (R's main thread), never concurrently for one source.
- *  - A source is a read-only array of `size()` numbers of one type. Its
- *    position starts at 0. seek(pos) sets the position of the next load()
- *    (pos <= size()). load() copies up to `count` numbers starting at the
- *    position into `out`, stores how many it copied in *loaded, advances the
- *    position and returns 0. It copies fewer than `count` only at the end of
- *    the array and always copies at least one while count > 0 and the
- *    position is before the end. A non-zero return is a failure, with a
- *    NUL-terminated message in `err` (truncated to `err_len`).
- *  - BPCells never asks for more than size() numbers in total, and never
- *    after a failure.
- *  - Ownership: make_csc_matrix() takes ownership of the three sources, also
- *    when it fails. It calls release(ctx) on each exactly once, when the
- *    loader is destroyed, or before returning on failure. release may be NULL
- *    if there is nothing to free.
- *  - The matrix a loader describes must be a valid CSC matrix: col_ptr is
- *    non-decreasing, starts at 0 and ends at size(index) == size(value), and
- *    each index is below row_count. BPCells does not re-check this on every
- *    load.
- *
- * Compatibility: BPCELLS_COMPANION_TOOLS_VERSION changes when an existing field of a
- * struct here changes. New functions are appended to BPCells_companion_tools and only
- * grow `size`.
- */
+// Copyright 2023 BPCells contributors
+// 
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+
 #ifndef BPCELLS_COMPANION_TOOLS_H
 #define BPCELLS_COMPANION_TOOLS_H
+
+// What BPCells provides to the native code of companion packages: packages
+// that supply the data of a BPCells matrix from somewhere else (another file
+// format, a remote store). A companion describes its arrays as sources and
+// hands them to BPCells, which builds the matrix loader. There are two parts:
+//
+// - plain C types that describe the data: BPCells_num_source (one array) and
+//   BPCells_csc_matrix (the three arrays of a sparse matrix);
+// - BPCells_companion_tools, the functions BPCells provides, which
+//   BPCells_load_comp_tools() gets from the installed BPCells.
+//
+// Conventions
+//
+// - Errors: a function returns 0 on success and non-zero on failure, with a
+//   NUL-terminated message in `err` (`err_len` bytes, truncated if longer).
+//   Nothing may throw a C++ exception or raise an R error across this
+//   boundary.
+// - Threads: make_csc_matrix() is called from R's main thread. The callbacks
+//   of a source are called later, from whichever thread BPCells runs the matrix
+//   on, so they must not use the R API.
+// - Ownership: make_csc_matrix() takes the three sources of the matrix, whether
+//   it succeeds or fails, and calls release() exactly once on each: at once on
+//   failure, when the matrix loader is destroyed on success. The caller must
+//   not use or release them after the call. A source that is never passed to
+//   BPCells is the caller's to release. Names are copied during the call.
+// - Sources: size() is the number of elements and does not change. seek(pos)
+//   sets where the next load starts (0 <= pos <= size). load() copies up to
+//   `count` elements from there into `out`, sets `*loaded` to the number copied
+//   and moves the position on by that much. BPCells never asks for more than
+//   remain, and `*loaded` must be above 0 whenever `count` is: it may be
+//   less than `count`. Elements are in the machine's own byte order.
+// - A valid CSC matrix: col_ptr starts at 0 and does not decrease; its last
+//   entry is the number of stored entries, which is also the size of `index`
+//   and of `value`; in each column the rows increase and are below row_count.
+//   BPCells checks the sizes and names but not the contents of the sources.
 
 #include <stddef.h>
 #include <stdint.h>
@@ -59,9 +51,14 @@
 extern "C" {
 #endif
 
+// The version of this interface. This file is compiled into the companion
+// package, and the BPCells installed on the user's system may come from a
+// different version of it: BPCells_load_comp_tools() compares the two at run
+// time and gives up on a mismatch. Increase it whenever a type or a function
+// below changes.
 #define BPCELLS_COMPANION_TOOLS_VERSION 1
 
-/* element types of a source */
+/* the element types a matrix can hold */
 typedef enum BPCells_type {
     BPCELLS_TYPE_UNSUPPORTED = 0,
     BPCELLS_UINT32 = 1,
@@ -70,10 +67,10 @@ typedef enum BPCells_type {
     BPCELLS_DOUBLE = 4   /* 64 bit */
 } BPCells_type;
 
-/* One array, as a stream of numbers of `type` (little- or big-endian: the
- * machine's own). See the conventions above. */
+/* One array, as a stream of numbers in the machine's own byte order. The type
+ * of the numbers is not part of the source: the field of BPCells_csc_matrix
+ * that holds it fixes it. */
 typedef struct BPCells_num_source {
-    BPCells_type type;
     void *ctx;
     uint64_t (*size)(void *ctx);
     void (*seek)(void *ctx, uint64_t pos);
@@ -84,31 +81,17 @@ typedef struct BPCells_num_source {
 /* The arrays of a column-major (CSC) sparse matrix. A row-major (CSR) matrix is
  * passed as its transpose, as BPCells' own readers do, with t() applied in R. */
 typedef struct BPCells_csc_matrix {
-    BPCells_num_source index;     /* row of each stored entry, 0-based; BPCELLS_UINT32 */
-    BPCells_num_source value;     /* the stored entries; UINT32, UINT64, FLOAT or DOUBLE */
-    BPCells_num_source col_ptr;   /* number of columns + 1 offsets into index; BPCELLS_UINT64 */
+    BPCells_num_source index;     /* row of each stored entry, 0-based; uint32 */
+    BPCells_num_source value;     /* the stored entries, of type value_type */
+    BPCells_num_source col_ptr;   /* number of columns + 1 offsets into index; uint64 */
+    BPCells_type value_type;      /* BPCELLS_UINT32, _UINT64, _FLOAT or _DOUBLE */
     uint32_t row_count;
 } BPCells_csc_matrix;
 
 typedef struct BPCells_companion_tools {
     size_t size;   /* sizeof(BPCells_companion_tools) in the BPCells that provides it */
     int version;   /* BPCELLS_COMPANION_TOOLS_VERSION of that BPCells */
-
-    /* Build the matrix loader of a CSC matrix.
-     *
-     * `row_names` and `col_names` are R character vectors (length 0 for none),
-     * with the lengths of the matrix dimensions when not empty. They must be
-     * character vectors (BPCells refuses other types); BPCells copies them
-     * before returning, so the caller keeps ownership and nothing is read
-     * from them off the main thread.
-     * `buffer_size` is how many numbers each of the three arrays keeps in
-     * memory, and `read_size` (<= buffer_size, 1024 in BPCells' own readers)
-     * the most it hands out at once.
-     *
-     * On success returns 0 and stores in *out an R external pointer to the
-     * loader; that is what an iterate_matrix() method returns. On failure
-     * returns non-zero with a message in `err`. In both cases the sources have
-     * been taken over (see Ownership above). */
+    /* Build the matrix loader of a CSC matrix. */
     int (*make_csc_matrix)(BPCells_csc_matrix *matrix, struct SEXPREC *row_names,
                            struct SEXPREC *col_names, uint32_t buffer_size, uint32_t read_size,
                            struct SEXPREC **out, char *err, size_t err_len);
@@ -119,10 +102,10 @@ typedef struct BPCells_companion_tools {
 
 #include <R_ext/Rdynload.h>
 
-/* The tools of the installed BPCells, or NULL if it is older than this header.
- * The BPCells namespace must be loaded first (R_GetCCallable raises an R error
- * otherwise): list BPCells in Imports and the namespace is loaded whenever
- * your package is. */
+/* The tools of the installed BPCells, or NULL if they do not match this header
+ * (another version of the interface). The BPCells namespace must be loaded
+ * first (R_GetCCallable raises an R error otherwise): list BPCells in Imports
+ * and the namespace is loaded whenever your package is. */
 inline const BPCells_companion_tools *BPCells_load_comp_tools() {
     typedef const BPCells_companion_tools *(*getter_t)(void);
     // a plain static pointer, not a function-local static initialised by the

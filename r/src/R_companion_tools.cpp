@@ -22,29 +22,10 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <type_traits>
 
 using namespace BPCells;
 
 namespace {
-
-template <class T> constexpr BPCells_type type_tag() {
-    if constexpr (std::is_same_v<T, uint32_t>) return BPCELLS_UINT32;
-    else if constexpr (std::is_same_v<T, uint64_t>) return BPCELLS_UINT64;
-    else if constexpr (std::is_same_v<T, float>) return BPCELLS_FLOAT;
-    else if constexpr (std::is_same_v<T, double>) return BPCELLS_DOUBLE;
-    else return BPCELLS_TYPE_UNSUPPORTED;
-}
-
-const char *type_name(BPCells_type type) {
-    switch (type) {
-    case BPCELLS_UINT32: return "uint32";
-    case BPCELLS_UINT64: return "uint64";
-    case BPCELLS_FLOAT: return "float";
-    case BPCELLS_DOUBLE: return "double";
-    default: return "an unsupported type";
-    }
-}
 
 // A BulkNumReader over a source supplied by another package. It owns the
 // source: release() is called when the reader is destroyed.
@@ -93,12 +74,6 @@ struct SourceGuard {
 
 template <class T>
 NumReader<T> make_reader(SourceGuard &guard, const char *what, uint32_t buffer_size, uint32_t read_size) {
-    if (guard.src.type != type_tag<T>()) {
-        throw std::invalid_argument(
-            std::string("BPCells companion_tools: the ") + what + " source has type " +
-            type_name(guard.src.type) + " but " + type_name(type_tag<T>()) + " is required"
-        );
-    }
     if (guard.src.size == nullptr || guard.src.seek == nullptr || guard.src.load == nullptr) {
         throw std::invalid_argument(
             std::string("BPCells companion_tools: the ") + what + " source is missing a callback"
@@ -186,7 +161,7 @@ int tools_make_csc_matrix(
         if (read_size == 0 || buffer_size < read_size)
             throw std::invalid_argument("BPCells companion_tools: need 0 < read_size <= buffer_size");
         const uint32_t rows = matrix->row_count;
-        switch (value.src.type) {
+        switch (matrix->value_type) {
         case BPCELLS_UINT32:
             *out = make_loader<uint32_t>(index, value, col_ptr, rows, row_names, col_names, buffer_size, read_size);
             break;
@@ -200,7 +175,7 @@ int tools_make_csc_matrix(
             *out = make_loader<double>(index, value, col_ptr, rows, row_names, col_names, buffer_size, read_size);
             break;
         default:
-            throw std::invalid_argument("BPCells companion_tools: the value source must be uint32, uint64, float or double");
+            throw std::invalid_argument("BPCells companion_tools: value_type must be uint32, uint64, float or double");
         }
         return 0;
     } catch (const std::exception &e) {

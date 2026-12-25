@@ -40,12 +40,11 @@ int v_load(void *c, void *out, uint64_t count, uint64_t *loaded, char *err, size
 }
 
 template <class T>
-BPCells_num_source make_source(BPCells_type type, const Rcpp::NumericVector &values, double fail_at = -1) {
+BPCells_num_source make_source(const Rcpp::NumericVector &values, double fail_at = -1) {
     auto *ctx = new VecCtx<T>();
     ctx->v.assign(values.begin(), values.end());
     ctx->fail_at = fail_at;
     BPCells_num_source s;
-    s.type = type;
     s.ctx = ctx;
     s.size = v_size<T>;
     s.seek = v_seek<T>;
@@ -54,11 +53,15 @@ BPCells_num_source make_source(BPCells_type type, const Rcpp::NumericVector &val
     return s;
 }
 
-BPCells_num_source value_source(const std::string &type, const Rcpp::NumericVector &v, double fail_at) {
-    if (type == "uint32") return make_source<uint32_t>(BPCELLS_UINT32, v, fail_at);
-    if (type == "uint64") return make_source<uint64_t>(BPCELLS_UINT64, v, fail_at);
-    if (type == "float") return make_source<float>(BPCELLS_FLOAT, v, fail_at);
-    if (type == "double") return make_source<double>(BPCELLS_DOUBLE, v, fail_at);
+// The value source and the BPCells_type that goes with it. "unsupported" is a
+// source of doubles tagged BPCELLS_TYPE_UNSUPPORTED.
+BPCells_num_source value_source(const std::string &type, const Rcpp::NumericVector &v, double fail_at,
+                                BPCells_type *tag) {
+    if (type == "uint32") { *tag = BPCELLS_UINT32; return make_source<uint32_t>(v, fail_at); }
+    if (type == "uint64") { *tag = BPCELLS_UINT64; return make_source<uint64_t>(v, fail_at); }
+    if (type == "float") { *tag = BPCELLS_FLOAT; return make_source<float>(v, fail_at); }
+    if (type == "double") { *tag = BPCELLS_DOUBLE; return make_source<double>(v, fail_at); }
+    if (type == "unsupported") { *tag = BPCELLS_TYPE_UNSUPPORTED; return make_source<double>(v, fail_at); }
     Rcpp::stop("unknown type");
 }
 
@@ -72,22 +75,20 @@ int companion_tools_version() {
 // [[Rcpp::export]]
 int released_count() { return g_released; }
 
-// Build a loader from the three arrays of a CSC matrix. `index_type` and
-// `col_ptr_type` let a test pass a wrongly typed source; `fail_value_at`
-// makes the value source fail from that position on.
+// Build a loader from the three arrays of a CSC matrix. `fail_value_at` makes
+// the value source fail from that position on.
 // [[Rcpp::export]]
 SEXP companion_loader(Rcpp::NumericVector index, Rcpp::NumericVector value,
                       Rcpp::NumericVector col_ptr, double row_count, std::string value_type,
                       Rcpp::CharacterVector row_names, Rcpp::CharacterVector col_names,
-                      double fail_value_at = -1, std::string index_type = "uint32",
-                      double buffer_size = 1024, double read_size = 1024) {
+                      double fail_value_at = -1, double buffer_size = 1024,
+                      double read_size = 1024) {
     const BPCells_companion_tools *tools = BPCells_load_comp_tools();
     if (tools == nullptr) Rcpp::stop("BPCells_load_comp_tools() returned NULL");
     BPCells_csc_matrix m;
-    m.index = index_type == "uint32" ? make_source<uint32_t>(BPCELLS_UINT32, index)
-                                     : make_source<uint64_t>(BPCELLS_UINT64, index);
-    m.value = value_source(value_type, value, fail_value_at);
-    m.col_ptr = make_source<uint64_t>(BPCELLS_UINT64, col_ptr);
+    m.index = make_source<uint32_t>(index);
+    m.value = value_source(value_type, value, fail_value_at, &m.value_type);
+    m.col_ptr = make_source<uint64_t>(col_ptr);
     m.row_count = static_cast<uint32_t>(row_count);
     SEXP loader = R_NilValue;
     char err[512];

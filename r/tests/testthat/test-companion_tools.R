@@ -17,7 +17,7 @@ cpp_type <- c(uint32_t = "uint32", uint64_t = "uint64", float = "float", double 
 # A matrix class defined outside BPCells' own code, from the exported pieces
 setClass("TestExternalMatrix",
   contains = "IterableMatrix",
-  slots = c(csc = "list", type = "character", fail_at = "numeric", index_type = "character", sizes = "numeric")
+  slots = c(csc = "list", type = "character", fail_at = "numeric", sizes = "numeric")
 )
 setMethod("matrix_type", "TestExternalMatrix", function(x) x@type)
 setMethod("matrix_inputs", "TestExternalMatrix", function(x) list())
@@ -27,13 +27,13 @@ setMethod("iterate_matrix", "TestExternalMatrix", function(x) {
   dn <- denormalize_dimnames(x@dimnames)
   companion$companion_loader(
     x@csc$i, x@csc$x, x@csc$p, x@dim[1], unname(cpp_type[x@type]),
-    dn[[1]], dn[[2]], x@fail_at, x@index_type, x@sizes[1], x@sizes[2]
+    dn[[1]], dn[[2]], x@fail_at, x@sizes[1], x@sizes[2]
   )
 })
 
-external_matrix <- function(d, type = "double", fail_at = -1, index_type = "uint32", sizes = c(1024, 1024)) {
+external_matrix <- function(d, type = "double", fail_at = -1, sizes = c(1024, 1024)) {
   new("TestExternalMatrix",
-    csc = list(i = d@i, x = d@x, p = d@p), type = type, fail_at = fail_at, index_type = index_type,
+    csc = list(i = d@i, x = d@x, p = d@p), type = type, fail_at = fail_at,
     sizes = sizes,
     dim = dim(d), dimnames = normalized_dimnames(rownames(d), colnames(d))
   )
@@ -55,7 +55,7 @@ test_that("the tools and what a companion extends are exported", {
     "iterate_matrix", "matrix_inputs", "matrix_type", "short_description",
     ".__C__IterableMatrix"
   ) %in% exports))
-  expect_identical(companion$companion_tools_version(), 1L)
+  expect_identical(companion$companion_tools_version(), 2L)
   header <- system.file("include", "BPCells", "companion_tools.h", package = "BPCells")
   expect_true(nzchar(header))
 })
@@ -117,7 +117,7 @@ test_that("names that R converts lazily are copied on the main thread", {
     companion$companion_loader(
       x@csc$i, x@csc$x, x@csc$p, x@dim[1], "double",
       as.numeric(seq_len(x@dim[1])) * 1000, as.numeric(seq_len(x@dim[2]) - 1),
-      -1, "uint32", 1024, 1024
+      -1, 1024, 1024
     )
   })
   m <- new("TestLazyNamesMatrix", external_matrix(d))
@@ -142,13 +142,9 @@ test_that("every source is released exactly once", {
   # a failure to build releases them immediately
   before <- companion$released_count()
   expect_error(
-    companion$companion_loader(d@i, d@x, d@p, nrow(d), "double", character(0), character(0),
-                               index_type = "uint64"),
-    "index source has type uint64"
+    companion$companion_loader(d@i, d@x, d@p, nrow(d), "unsupported", character(0), character(0)),
+    "value_type must be uint32, uint64, float or double"
   )
-  expect_equal(companion$released_count() - before, 3L)
-
-  before <- companion$released_count()
   expect_error(
     companion$companion_loader(d@i, d@x, d@p, nrow(d), "double", paste0("r", 1:3), character(0)),
     "row_names must be empty or have row_count entries"
@@ -162,7 +158,7 @@ test_that("every source is released exactly once", {
                                buffer_size = 4, read_size = 8),
     "read_size <= buffer_size"
   )
-  expect_equal(companion$released_count() - before, 9L)
+  expect_equal(companion$released_count() - before, 12L)
 })
 
 test_that("a source that fails while loading is an R error, not a crash", {
