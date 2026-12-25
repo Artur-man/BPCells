@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "../matrixIterators/OrderRows.h"
-#include "../matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

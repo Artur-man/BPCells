@@ -16,8 +16,8 @@
 #include <matrixIterators/CSparseMatrix.h>
 #include <matrixIterators/ConcatenateMatrix.h>
 #include <matrixIterators/MatrixIndexSelect.h>
-#include <matrixIterators/MatrixIterator.h>
-#include <matrixIterators/StoredMatrix.h>
+#include <BPCells/matrixIterators/MatrixIterator.h>
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include <matrixIterators/MatrixAddition.h>
 
 #include <matrixTransforms/Log1p.h>

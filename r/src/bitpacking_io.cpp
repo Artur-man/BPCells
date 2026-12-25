@@ -11,7 +11,7 @@
 #include <Rcpp.h>
 
 #include "bpcells-cpp/arrayIO/binaryfile.h"
-#include "bpcells-cpp/arrayIO/bp128.h"
+#include <BPCells/arrayIO/bp128.h>
 #include "bpcells-cpp/arrayIO/hdf5.h"
 #include "bpcells-cpp/arrayIO/vector.h"
 

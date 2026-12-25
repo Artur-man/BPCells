@@ -9,7 +9,7 @@
 #pragma once
 
 #include <atomic>
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

@@ -11,7 +11,7 @@
 #include <memory>
 #include <string>
 
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

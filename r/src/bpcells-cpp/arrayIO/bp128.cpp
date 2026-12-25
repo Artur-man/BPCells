@@ -6,7 +6,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-#include "bp128.h"
+#include <BPCells/arrayIO/bp128.h>
 
 #include "../simd/bp128.h"
 

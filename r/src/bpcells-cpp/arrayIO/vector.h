@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 
 namespace BPCells {
 

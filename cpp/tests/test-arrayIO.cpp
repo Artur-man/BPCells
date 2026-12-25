@@ -6,9 +6,9 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-#include <arrayIO/array_interfaces.h>
+#include <BPCells/arrayIO/array_interfaces.h>
 #include <arrayIO/binaryfile.h>
-#include <arrayIO/bp128.h>
+#include <BPCells/arrayIO/bp128.h>
 #include <arrayIO/hdf5.h>
 #include <arrayIO/vector.h>
 #include <gtest/gtest.h>

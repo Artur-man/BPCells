@@ -18,7 +18,7 @@ set(CMAKE_CXX_STANDARD 17)
 # add_link_options(-fsanitize=address -fsanitize=undefined)
 
 set(SRC bpcells-cpp)
-set(SRC_INCLUDE bpcells-cpp vendor)
+set(SRC_INCLUDE bpcells-cpp vendor ../r/inst/include)
 add_library(
     bitpacking 
     ${SRC}/simd/bp128/d1_maxbits.cpp

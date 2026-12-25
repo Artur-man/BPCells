@@ -11,13 +11,13 @@
 #include <atomic>
 #include <string>
 
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "../arrayIO/binaryfile.h"
 #include "../arrayIO/vector.h"
 #include <dary_heap/dary_heap.hpp>
 #include "../utils/radix_sort.h"
-#include "MatrixIterator.h"
-#include "StoredMatrix.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
+#include <BPCells/matrixIterators/StoredMatrix.h>
 
 namespace BPCells {
 

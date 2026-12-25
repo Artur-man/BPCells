@@ -6,7 +6,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-#include "array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 
 namespace BPCells {
 

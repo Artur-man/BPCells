@@ -2,7 +2,7 @@
 
 #include <Eigen/Core>
 
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

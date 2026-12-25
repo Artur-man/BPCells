@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "../arrayIO/array_interfaces.h"
-#include "../arrayIO/bp128.h"
-#include "StoredMatrix.h"
+#include <BPCells/arrayIO/array_interfaces.h>
+#include <BPCells/arrayIO/bp128.h>
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include "StoredMatrixWriter.h"
 
 namespace BPCells {

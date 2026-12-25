@@ -8,7 +8,7 @@
 
 #include "R_array_io.h"
 
-#include "bpcells-cpp/arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "bpcells-cpp/arrayIO/vector.h"
 #define RCPP_NO_RTTI
 #define RCPP_NO_SUGAR

@@ -6,7 +6,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-#include "MatrixStats.h"
+#include <BPCells/matrixIterators/MatrixStats.h>
 
 namespace BPCells {
 

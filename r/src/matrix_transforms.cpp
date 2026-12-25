@@ -22,7 +22,7 @@
 #include "bpcells-cpp/matrixTransforms/Scale.h"
 #include "bpcells-cpp/matrixTransforms/Shift.h"
 
-#include "R_xptr_wrapper.h"
+#include <BPCells/R_xptr_wrapper.h>
 
 using namespace BPCells;
 using namespace Rcpp;

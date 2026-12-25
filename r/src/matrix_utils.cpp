@@ -17,10 +17,10 @@
 #include "bpcells-cpp/matrixIterators/ConcatenateMatrix.h"
 #include "bpcells-cpp/matrixIterators/Mask.h"
 #include "bpcells-cpp/matrixIterators/MatrixIndexSelect.h"
-#include "bpcells-cpp/matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 #include "bpcells-cpp/matrixIterators/MatrixMultiply.h"
-#include "bpcells-cpp/matrixIterators/MatrixOps.h"
-#include "bpcells-cpp/matrixIterators/MatrixStats.h"
+#include <BPCells/matrixIterators/MatrixOps.h>
+#include <BPCells/matrixIterators/MatrixStats.h>
 #include "bpcells-cpp/matrixIterators/RenameDims.h"
 #include "bpcells-cpp/matrixIterators/SVD.h"
 #include "bpcells-cpp/matrixIterators/TSparseMatrixWriter.h"
@@ -30,7 +30,7 @@
 #include "bpcells-cpp/matrixIterators/MatrixAccumulators.h"
 #include "R_array_io.h"
 #include "R_interrupts.h"
-#include "R_xptr_wrapper.h"
+#include <BPCells/R_xptr_wrapper.h>
 #include <md5/md5.h>
 #include <cstdio>
 #include <string>

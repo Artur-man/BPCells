@@ -12,7 +12,7 @@
 #include <memory>
 #include <stdexcept>
 
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

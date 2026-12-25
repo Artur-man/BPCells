@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 
 #include <highfive/H5DataSet.hpp>
 #include <highfive/H5DataSpace.hpp>

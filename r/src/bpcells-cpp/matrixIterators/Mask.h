@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 #include "OrderRows.h"
 
 namespace BPCells {

@@ -49,6 +49,8 @@ Warning: Docs setup may change as python and C++ docs get created
  - If C++ tests are added: Update `cpp/CMakeLists.txt`
  - If a new `.cpp` file is added: Update `r/src/Makevars.in`
 
+**Shared headers**: The headers that other R packages compile against (`LinkingTo: BPCells`) live in `r/inst/include/BPCells/`, not in `r/src/bpcells-cpp/`: `R_xptr_wrapper.h`, `arrayIO/{array_interfaces,bp128}.h`, `matrixIterators/{MatrixIterator,MatrixOps,MatrixStats,StoredMatrix}.h` and `simd/dense-multiply.h`. Include them as `<BPCells/...>`; the R, cpp and python builds all put `r/inst/include` on the include path (`python/src/include` is a link to it).
+
 ### VS Code editing extensions
 
 - Python: autoDocstring

@@ -10,7 +10,7 @@
 
 #include <algorithm>
 
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "FragmentIterator.h"
 
 namespace BPCells {

@@ -8,7 +8,7 @@
 
 #pragma once
 #include "../arrayIO/hdf5.h"
-#include "StoredMatrix.h"
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include "StoredMatrixWriter.h"
 
 

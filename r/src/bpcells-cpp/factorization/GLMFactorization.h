@@ -20,7 +20,7 @@
 #endif
 // [[Rcpp::depends(RcppEigen)]]
 
-#include "../matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 using namespace Eigen;
 

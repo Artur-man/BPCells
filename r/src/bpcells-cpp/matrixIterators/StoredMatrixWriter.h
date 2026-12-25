@@ -10,11 +10,11 @@
 
 #include <atomic>
 
-#include "../arrayIO/array_interfaces.h"
-#include "../arrayIO/bp128.h"
-#include "MatrixIterator.h"
+#include <BPCells/arrayIO/array_interfaces.h>
+#include <BPCells/arrayIO/bp128.h>
+#include <BPCells/matrixIterators/MatrixIterator.h>
 #include "OrderRows.h"
-#include "StoredMatrix.h"
+#include <BPCells/matrixIterators/StoredMatrix.h>
 
 namespace BPCells {
 

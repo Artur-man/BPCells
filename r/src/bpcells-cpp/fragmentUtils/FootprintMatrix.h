@@ -18,7 +18,7 @@
 #include <RcppEigen.h>
 #endif
 
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "../fragmentIterators/FragmentIterator.h"
 
 namespace BPCells {

@@ -10,10 +10,10 @@
 
 #include <algorithm>
 
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "../fragmentIterators/FragmentIterator.h"
 #include "MatrixAccumulators.h"
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

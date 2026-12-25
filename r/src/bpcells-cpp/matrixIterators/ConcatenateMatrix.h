@@ -11,7 +11,7 @@
 #include <future>
 #include <vector>
 
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

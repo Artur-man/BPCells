@@ -14,7 +14,7 @@
 #include <RcppEigen.h>
 
 #include "R_array_io.h"
-#include "R_xptr_wrapper.h"
+#include <BPCells/R_xptr_wrapper.h>
 #include "R_interrupts.h"
 
 #include "bpcells-cpp/fragmentIterators/CellSelect.h"

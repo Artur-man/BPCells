@@ -7,7 +7,7 @@
 // except according to those terms.
 
 #include "ImportMatrixAnnDataHDF5.h"
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "../arrayIO/vector.h"
 #include "FilterZeros.h"
 

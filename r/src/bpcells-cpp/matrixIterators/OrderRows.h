@@ -8,7 +8,7 @@
 
 #pragma once
 #include "../utils/radix_sort.h"
-#include "MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 #include <unordered_map>
 
 namespace BPCells {

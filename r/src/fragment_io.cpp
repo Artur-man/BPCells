@@ -20,7 +20,7 @@
 
 #include "R_array_io.h"
 #include "R_interrupts.h"
-#include "R_xptr_wrapper.h"
+#include <BPCells/R_xptr_wrapper.h>
 
 using namespace Rcpp;
 using namespace BPCells;

@@ -12,9 +12,9 @@
 
 #include "bpcells-cpp/matrixIterators/ImportMatrix10xHDF5.h"
 #include "bpcells-cpp/matrixIterators/ImportMatrixAnnDataHDF5.h"
-#include "bpcells-cpp/matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 #include "bpcells-cpp/matrixIterators/MatrixMarketImport.h"
-#include "bpcells-cpp/matrixIterators/StoredMatrix.h"
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include "bpcells-cpp/matrixIterators/StoredMatrixTransposeWriter.h"
 #include "bpcells-cpp/matrixIterators/StoredMatrixWriter.h"
 #include "bpcells-cpp/matrixIterators/StoredMatrixSparseColumn.h"
@@ -26,7 +26,7 @@
 
 #include "R_array_io.h"
 #include "R_interrupts.h"
-#include "R_xptr_wrapper.h"
+#include <BPCells/R_xptr_wrapper.h>
 
 using namespace Rcpp;
 using namespace BPCells;

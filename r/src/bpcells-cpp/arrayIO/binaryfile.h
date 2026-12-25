@@ -15,7 +15,7 @@
 #include "../utils/filesystem_compat.h"
 
 
-#include "array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 
 #ifdef _MSC_VER
 #include <stdlib.h>

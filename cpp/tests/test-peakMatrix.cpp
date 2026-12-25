@@ -14,7 +14,7 @@
 #include <fragmentIterators/StoredFragments.h>
 #include <matrixIterators/CSparseMatrix.h>
 #include <matrixIterators/PeakMatrix.h>
-#include <matrixIterators/StoredMatrix.h>
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include <matrixIterators/TileMatrix.h>
 
 #include <Eigen/SparseCore>

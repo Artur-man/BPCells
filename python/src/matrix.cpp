@@ -24,7 +24,7 @@
 
 #include "bpcells-cpp/matrixIterators/CSparseMatrix.h"
 #include "bpcells-cpp/matrixIterators/MatrixIndexSelect.h"
-#include "bpcells-cpp/matrixIterators/StoredMatrix.h"
+#include <BPCells/matrixIterators/StoredMatrix.h>
 #include "bpcells-cpp/matrixIterators/StoredMatrixWriter.h"
 #include "bpcells-cpp/matrixIterators/ImportMatrixHDF5.h"
 #include "bpcells-cpp/matrixIterators/ConcatenateMatrix.h"

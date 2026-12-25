@@ -14,11 +14,16 @@ import setuptools_scm
 # Handle improperly checked-out symlinks from git by manual copying
 # This happens for certain Windows users depending on git config
 import shutil
-for path in ["bpcells-cpp", "vendor"]:
+shared_dirs = {
+    "bpcells-cpp": "../r/src/bpcells-cpp",
+    "vendor": "../r/src/vendor",
+    "include": "../r/inst/include",
+}
+for path, source in shared_dirs.items():
     if not os.path.islink(f"src/{path}") and not os.path.isdir(f"src/{path}"):
         contents = open(f"src/{path}", "rb").read()
         os.remove(f"src/{path}")
-        shutil.copytree(f"../r/src/{path}", f"src/{path}")
+        shutil.copytree(source, f"src/{path}")
         open(f"src/{path}/old-{path}", "wb").write(contents)
 
 class BuildHook(build):
@@ -27,7 +32,7 @@ class BuildHook(build):
             build.run(self)
         finally:
             # Undo the manual copying of symlinks
-            for path in ["bpcells-cpp", "vendor"]:
+            for path in shared_dirs:
                 if not os.path.islink(f"src/{path}") and os.path.isfile(f"src/{path}/old-{path}"):
                     contents = open(f"src/{path}/old-{path}", "rb").read()
                     shutil.rmtree(f"src/{path}")
@@ -46,7 +51,7 @@ else:
 # - HWY_INCLUDE_DIR: Include path for hwy library
 # - HWY_LIB_DIR: Lib path for hwy library
 libraries = ["hdf5", "hwy"]
-include_dirs = ["src/bpcells-cpp", "src/vendor"]
+include_dirs = ["src/bpcells-cpp", "src/vendor", "src/include"]
 library_dirs = []
 
 if platform.system() == "Windows":

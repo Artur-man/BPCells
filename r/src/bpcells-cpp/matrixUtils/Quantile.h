@@ -7,7 +7,7 @@
 // except according to those terms.
 
 #pragma once
-#include "../matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 namespace BPCells {
 
 

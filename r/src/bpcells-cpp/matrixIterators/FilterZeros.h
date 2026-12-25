@@ -8,8 +8,8 @@
 
 #include <atomic>
 
-#include "../arrayIO/array_interfaces.h"
-#include "MatrixIterator.h"
+#include <BPCells/arrayIO/array_interfaces.h>
+#include <BPCells/matrixIterators/MatrixIterator.h>
 
 namespace BPCells {
 

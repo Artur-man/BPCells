@@ -7,7 +7,7 @@
 // except according to those terms.
 
 #pragma once
-#include "../matrixIterators/MatrixIterator.h"
+#include <BPCells/matrixIterators/MatrixIterator.h>
 namespace BPCells {
 
 // Enum to choose which statistic to compute for pseudobulk matrix creation, with bitwise operators.

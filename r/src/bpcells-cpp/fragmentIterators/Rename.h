@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "../arrayIO/array_interfaces.h"
+#include <BPCells/arrayIO/array_interfaces.h>
 #include "FragmentIterator.h"
 #include <algorithm>
 
