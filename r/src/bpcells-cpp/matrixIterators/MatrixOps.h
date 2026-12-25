@@ -13,7 +13,7 @@
 
 #include "MatrixIterator.h"
 #include "MatrixStats.h"
-#include "simd/dense-multiply.h"
+#include "../simd/dense-multiply.h"
 
 namespace BPCells {
 // Calculate matrix-matrix product A*B where A (this) is sparse and B is a dense matrix.
