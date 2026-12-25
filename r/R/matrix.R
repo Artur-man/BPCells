@@ -65,7 +65,6 @@ denormalize_dimnames <- function(dimnames) {
 }
 
 #' Get a wrapped pointer to the iterable matrix
-#' @keywords internal
 #' @export
 setGeneric("iterate_matrix", function(x) standardGeneric("iterate_matrix"))
 
